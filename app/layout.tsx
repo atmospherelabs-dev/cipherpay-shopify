@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'CipherPay for Shopify',
-  description: 'Accept shielded Zcash payments on your Shopify store',
+  description: 'Accept shielded Zcash payments on your Shopify store. New stores create a private Shopify app and connect it from the CipherPay dashboard: https://www.cipherpay.app/en/docs/shopify',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

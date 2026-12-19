@@ -7,11 +7,10 @@ Powered by [CipherPay](https://cipherpay.app).
 ## How It Works
 
 ```
-Customer checkout → selects "Pay with Zcash" →
-→ Shopify creates order (pending) →
-→ Checkout script creates CipherPay invoice →
-→ Customer redirected to CipherPay hosted checkout →
-→ Customer pays with shielded ZEC →
+Customer checkout → selects "Pay with Zcash (ZEC)" (manual payment method) →
+→ Shopify creates the order (pending) →
+→ CipherPay Checkout block on the Thank You page creates a CipherPay invoice →
+→ Customer clicks "Pay with CipherPay" and pays with shielded ZEC →
 → CipherPay confirms → webhook → Shopify order marked as paid
 ```
 
@@ -19,65 +18,33 @@ Funds go directly to the merchant's Zcash wallet. CipherPay never holds funds.
 
 ## Merchant Setup
 
-### Prerequisites
+CipherPay is **not listed on the Shopify App Store** and there is no one-click
+install. Each store uses its **own private (custom-distribution) Shopify app**,
+which the CipherPay dashboard connects and deploys the checkout block to.
 
-- A Shopify store
-- A [CipherPay](https://cipherpay.app) merchant account (free)
-- Your CipherPay **API Key** and **Webhook Secret** (from the dashboard)
+Follow the full guide: **https://www.cipherpay.app/en/docs/shopify**
 
-### Step 1: Install the App
+In short:
 
-Visit the install page and enter your Shopify store URL:
+1. In the Shopify Dev Dashboard, create an app for your store (redirect URL
+   `https://connect.cipherpay.app/api/auth/callback`, scopes
+   `read_orders,write_orders`), and create a service account with App
+   development access.
+2. In the Partner Dashboard, open the app → **API access requests** →
+   **Allow network access** for checkout UI extensions. Without it, Shopify
+   never releases the checkout block.
+3. In the CipherPay dashboard → **Settings → Integrations → Shopify**, enter the
+   store domain, Client ID, Client Secret and service account token. CipherPay
+   creates a restricted API key, sets the webhook and deploys the checkout block.
+4. In Shopify, choose **Custom distribution** for your store and open the install
+   link. You land on the CipherPay settings page, already configured.
+5. Add a manual payment method named exactly `Pay with Zcash (ZEC)`.
+6. In **Settings → Checkout → Customize**, add the **CipherPay Checkout** block to
+   the Thank you page, then place a test order.
 
-```
-https://connect.cipherpay.app
-```
-
-Authorize the app when prompted.
-
-### Step 2: Configure CipherPay Credentials
-
-After installation, you'll be redirected to the settings page. Enter:
-
-- **CipherPay API Key** — from your CipherPay dashboard → Settings → API Keys
-- **CipherPay Webhook Secret** — from your CipherPay dashboard → Settings → Webhook Secret
-- **API URL** — use `https://api.cipherpay.app` for production, or `https://api.testnet.cipherpay.app` for testing
-
-### Step 3: Add Payment Method in Shopify
-
-1. In your Shopify admin, go to **Settings → Payments**
-2. Scroll to **Manual payment methods**
-3. Click **Add manual payment method**
-4. Name it: `Pay with Zcash (ZEC)`
-5. Optional: add instructions like "You'll be redirected to pay with shielded ZEC after placing your order."
-
-### Step 4: Add Checkout Script
-
-1. In your Shopify admin, go to **Settings → Checkout**
-2. Scroll to **Additional scripts** (Order status page)
-3. Paste the following script tag:
-
-```html
-<script src="https://connect.cipherpay.app/checkout.js" data-shop="YOUR-STORE.myshopify.com"></script>
-```
-
-Replace `YOUR-STORE.myshopify.com` with your actual Shopify domain.
-
-### Step 5: Set Webhook URL in CipherPay
-
-In your CipherPay dashboard → Settings → Webhook URL, set:
-
-```
-https://connect.cipherpay.app/api/webhook/cipherpay
-```
-
-### Step 6: Test
-
-1. Place a test order on your store
-2. Select "Pay with Zcash (ZEC)" at checkout
-3. Complete the order — you'll be redirected to CipherPay's checkout page
-4. Pay with ZEC (use testnet for testing)
-5. Once confirmed, the Shopify order is automatically marked as paid
+The store-domain form at `https://connect.cipherpay.app` only reinstalls the
+original shared CipherPay app for stores that already use it. New stores should
+follow the steps above.
 
 ## Development
 
@@ -114,22 +81,26 @@ Then set `HOST` in `.env` to your ngrok URL and update your Shopify app's redire
 └──────────────────┘     └──────────────────┘     └──────────────────┘
                                │                        │
                          ┌─────┴─────┐            ┌─────┴─────┐
-                         │  SQLite   │            │  Scanner  │
-                         │  (sessions)│            │  (Zcash)  │
+                         │  Upstash  │            │  Scanner  │
+                         │  Redis    │            │  (Zcash)  │
                          └───────────┘            └───────────┘
 ```
 
 - **Shopify OAuth** — secure app installation
 - **Payment sessions** — tracks invoice ↔ order mapping
 - **HMAC verification** — validates both Shopify and CipherPay webhooks
-- **SQLite** — lightweight session storage (no external DB needed)
+- **Upstash Redis** — shop, session and merchant app credential storage (app secrets encrypted with `SHOPIFY_CREDENTIALS_KEY`)
+- **Deploy worker** — deploys the checkout block to each merchant-owned app through QStash jobs
 
 ## Environment Variables
 
 | Variable | Description |
 |----------|-------------|
-| `SHOPIFY_API_KEY` | From your Shopify Partner dashboard |
-| `SHOPIFY_API_SECRET` | From your Shopify Partner dashboard |
+| `SHOPIFY_API_KEY` | Client ID of the original shared app (legacy installs) |
+| `SHOPIFY_API_SECRET` | Client secret of the original shared app |
+| `SHOPIFY_CREDENTIALS_KEY` | Encrypts merchant-owned app secrets |
+| `SHOPIFY_SETUP_ADMIN_TOKEN` | Protects the internal app-registration endpoints |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Storage |
 | `SHOPIFY_SCOPES` | API permissions (default: `read_orders,write_orders`) |
 | `HOST` | Your app's public URL |
 | `CIPHERPAY_API_URL` | Default CipherPay API URL |
