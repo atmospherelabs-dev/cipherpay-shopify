@@ -2,6 +2,38 @@
 
 import { useState } from 'react';
 
+const primaryLink: React.CSSProperties = {
+  padding: '10px 16px',
+  backgroundColor: '#00D4FF',
+  color: '#09090b',
+  borderRadius: 4,
+  fontSize: 12,
+  fontWeight: 600,
+  textDecoration: 'none',
+};
+
+const secondaryLink: React.CSSProperties = {
+  padding: '10px 16px',
+  border: '1px solid #27272a',
+  color: '#e4e4e7',
+  borderRadius: 4,
+  fontSize: 12,
+  fontWeight: 600,
+  textDecoration: 'none',
+};
+
+const secondaryButton: React.CSSProperties = {
+  padding: '10px 16px',
+  backgroundColor: 'transparent',
+  color: '#e4e4e7',
+  border: '1px solid #27272a',
+  borderRadius: 4,
+  fontFamily: 'inherit',
+  fontSize: 12,
+  fontWeight: 600,
+  cursor: 'pointer',
+};
+
 export default function InstallPage() {
   const [shop, setShop] = useState('');
 
@@ -32,54 +64,55 @@ export default function InstallPage() {
           Non-custodial, private, instant detection.
         </p>
 
-        <form onSubmit={handleInstall}>
-          <label style={{ fontSize: 11, color: '#71717a', textTransform: 'uppercase', letterSpacing: 1 }}>
-            Your Shopify Store
-          </label>
-          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <input
-              type="text"
-              placeholder="https://your-store.myshopify.com"
-              value={shop}
-              onChange={(e) => setShop(e.target.value)}
-              required
-              style={{
-                flex: 1,
-                padding: '10px 12px',
-                backgroundColor: '#18181b',
-                border: '1px solid #27272a',
-                borderRadius: 4,
-                color: '#e4e4e7',
-                fontFamily: 'inherit',
-                fontSize: 13,
-                outline: 'none',
-              }}
-            />
-            <button
-              type="submit"
-              style={{
-                padding: '10px 20px',
-                backgroundColor: '#00D4FF',
-                color: '#09090b',
-                border: 'none',
-                borderRadius: 4,
-                fontFamily: 'inherit',
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              INSTALL
-            </button>
-          </div>
-        </form>
-
-        <div style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid #27272a' }}>
-          <p style={{ fontSize: 11, color: '#52525b', margin: 0, lineHeight: 1.8 }}>
-            After installation, configure your CipherPay API key in the app settings
-            inside your Shopify admin panel.
-          </p>
+        <h2 style={{ fontSize: 13, marginTop: 0, marginBottom: 8, color: '#e4e4e7' }}>New store? Set up from your CipherPay dashboard</h2>
+        <p style={{ color: '#a1a1aa', fontSize: 12, marginTop: 0, marginBottom: 16, lineHeight: 1.7 }}>
+          CipherPay is not on the Shopify App Store. Each store creates its own private Shopify app,
+          then connects it in the CipherPay dashboard, which deploys the checkout button to that app.
+          Setup takes about 15 minutes and needs no code.
+        </p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <a href="https://www.cipherpay.app/en/docs/shopify" style={primaryLink}>
+            READ THE SETUP GUIDE
+          </a>
+          <a href="https://www.cipherpay.app/en/dashboard" style={secondaryLink}>
+            OPEN DASHBOARD
+          </a>
         </div>
+
+        <details style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid #27272a' }}>
+          <summary style={{ fontSize: 11, color: '#71717a', cursor: 'pointer', textTransform: 'uppercase', letterSpacing: 1 }}>
+            Already use the original shared CipherPay app?
+          </summary>
+          <p style={{ fontSize: 11, color: '#52525b', marginTop: 12, marginBottom: 12, lineHeight: 1.8 }}>
+            Enter your store to reinstall it. New stores should use the setup guide above instead.
+          </p>
+          <form onSubmit={handleInstall}>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input
+                type="text"
+                aria-label="Your Shopify store"
+                placeholder="your-store.myshopify.com"
+                value={shop}
+                onChange={(e) => setShop(e.target.value)}
+                required
+                style={{
+                  flex: 1,
+                  padding: '10px 12px',
+                  backgroundColor: '#18181b',
+                  border: '1px solid #27272a',
+                  borderRadius: 4,
+                  color: '#e4e4e7',
+                  fontFamily: 'inherit',
+                  fontSize: 13,
+                  outline: 'none',
+                }}
+              />
+              <button type="submit" style={secondaryButton}>
+                REINSTALL
+              </button>
+            </div>
+          </form>
+        </details>
       </div>
 
       <p style={{ textAlign: 'center', marginTop: 24, fontSize: 11, color: '#52525b' }}>
@@ -87,7 +120,7 @@ export default function InstallPage() {
           cipherpay.app
         </a>
         {' · '}
-        <a href="https://cipherpay.app/docs" target="_blank" rel="noopener noreferrer" style={{ color: '#71717a', textDecoration: 'none' }}>
+        <a href="https://www.cipherpay.app/en/docs/shopify" target="_blank" rel="noopener noreferrer" style={{ color: '#71717a', textDecoration: 'none' }}>
           Documentation
         </a>
       </p>
