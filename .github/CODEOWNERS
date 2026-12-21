@@ -1,0 +1,51 @@
+# Paths that need a maintainer's review: agent instruction files, content
+# that language models read, and security-critical code. See "Untrusted
+# content" in AGENTS.md. Keep this list in step with PATTERNS in
+# .github/workflows/sensitive-paths.yml.
+
+# Agent instruction files, wherever they appear.
+AGENTS.md                               @Kenbak
+AGENTS.override.md                      @Kenbak
+CLAUDE.md                               @Kenbak
+.cursor/                                @Kenbak
+.cursorrules                            @Kenbak
+.claude/                                @Kenbak
+.agents/                                @Kenbak
+SKILL.md                                @Kenbak
+/.github/copilot-instructions.md        @Kenbak
+
+# This policy's own enforcement.
+/.github/CODEOWNERS                     @Kenbak
+/.github/workflows/sensitive-paths.yml  @Kenbak
+
+# Payments, captures, refunds and voids.
+/app/api/payment/                       @Kenbak
+/app/api/payments/                      @Kenbak
+/app/api/extension/                     @Kenbak
+/lib/cipherpay.ts                       @Kenbak
+/lib/shopify-payments.ts                @Kenbak
+
+# Authentication, session tokens and merchant settings.
+/app/api/auth/                          @Kenbak
+/app/api/admin/                         @Kenbak
+/app/api/settings/                      @Kenbak
+/lib/verify-session-token.ts            @Kenbak
+/lib/shopify.ts                         @Kenbak
+/lib/db.ts                              @Kenbak
+
+# Webhooks.
+/app/api/webhook/                       @Kenbak
+
+# Checkout extensions served to customers.
+/extensions/                            @Kenbak
+/_payments-extension-staged/            @Kenbak
+
+# App configuration, build and deploy.
+/shopify.app.toml                       @Kenbak
+/shopify.app.cipherpay.toml             @Kenbak
+/shopify.app.test.toml                  @Kenbak
+/scripts/deploy-merchant.sh             @Kenbak
+/scripts/shopify-deploy-worker.mjs      @Kenbak
+/vercel.json                            @Kenbak
+/next.config.ts                         @Kenbak
+/.github/workflows/                     @Kenbak
